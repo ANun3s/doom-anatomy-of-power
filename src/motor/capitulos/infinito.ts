@@ -91,20 +91,21 @@ export class Fim extends Cena {
   folhas = this.q({ ordem: 2, borda: 2, frente: `col=mix(papel*.96,tinta,hac(vP,.4,4.,uC[0].x>-1.?0.:.0));` })
   chao = this.q({ ordem: 1, transparente: true, frente: `vec2 d=max(abs(vP)-uC[2]*.80,0.);float a=smoothstep(uC[2].x*.24,0.,length(d));cob=ret(vP,a*.8,8.,.5);col=tinta;` })
   // a revista modelada; a arte da capa é a chapa original, impressa sobre a folha curva
-  p3 = new Palco(CENAS3D.revista); arte = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); uC = { uArte: { value: this.arte.texture as T.Texture }, uAbre: { value: 0 } }; private impressa = ''; private orto = new T.OrthographicCamera(-1, 1, 1, -1, -10, 10)
+  p3 = new Palco(CENAS3D.revista); arte = new T.WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); uC = { uArte: { value: this.arte.texture as T.Texture }, uAbre: { value: 0 } }; private impressa = ''; private tiragem = 0; private orto = new T.OrthographicCamera(-1, 1, 1, -1, -10, 10)
   v = this.q({ ordem: 3, transparente: true, camadas: [{ img: this.p3, d: 1e6, h: 1.4 }] })
   constructor() { super(); this.palcos = [this.p3]; this.arte.texture.anisotropy = 4; this.p3.aoCarregar = (p) => { p.vestir('capa', this.uC, IMPRESSA, CURVA); p.vestir('miolo', {}, PAGINA) } }
   r = { x: 0, y: 0, w: 1, h: 1 }
   compor() { const { W, H, ret } = this, h = ret ? H * .43 : H * .80, w = h * .68, x = ret ? 0 : W * .235, y = ret ? H * .205 : H * .005; this.r = { x, y, w, h }; this.capa.ret(x, y, w, h); this.capa.esc = h; this.folhas.ret(x + w * .5 + 3, y - 5, 12, h - 6); this.folhas.cantos(-7, -h / 2 - 5, 9, -h / 2 + 3, 9, h / 2 - 9, -7, h / 2 - 2); this.chao.ret(x + 26, y - 26, w * 1.3, h * 1.16); const a = 3.889; void a; this.capa.camadas[1].h = .60 / 3.889; this.capa.camadas[1].y = .385; this.v.ret(x, y, h * 1.5, h * 1.4); this.v.esc = h; this.p3.medida(h * 1.5, h * 1.4, vivo.dpr); this.impressa = '' }
   mover(u: number) { const k = this.capa.camadas; k[1].risca = sair(faixa(u, -.5, .0)); k[0].hachura = 1; this.capa.position.x = this.r.x - vivo.px * 2; (this.capa.u.uMis.value as T.Vector2).set(1.2, -.8)
-    const viva = this.escolher([this.v]); this.capa.visible = this.folhas.visible = !viva; if (!viva) return
+    // enquanto o modelo não chega fica a revista plana, no mesmo sítio; a sombra nunca aparece sozinha
+    const viva = this.escolher([this.v]) && this.p3.pronta && this.capa.pronto; this.v.visible = viva; this.capa.visible = this.folhas.visible = !viva; this.chao.visible = this.capa.pronto; if (!viva) return
     // de frente, coincide com o rectângulo do colapso; depois pousa em três quartos e entreabre a capa
     const c = vivo.calmo, e = c ? 1 : suave(u, .02, .55), ay = c ? .42 : -.36 * suave(u, .02, .34) + .82 * suave(u, .38, .92) + vivo.px * .16 * e, ax = .10 * e - (c ? 0 : vivo.py * .08 * e), cam = this.p3.cam, D = 5.2; cam.fov = 2 * Math.atan(1.470588 * .7 / (D - .026)) * 180 / Math.PI
-    cam.position.set(.5 + Math.sin(ay) * D * Math.cos(ax), Math.sin(ax) * D, Math.cos(ay) * D * Math.cos(ax)); cam.lookAt(.5, 0, 0); cam.updateProjectionMatrix(); this.uC.uAbre.value = suave(u, .30, .9) * (.50 + (c ? 0 : .035 * Math.sin(vivo.tempo * .8) + .10 * vivo.px)); this.p3.versao = Math.round(this.uC.uAbre.value * 400)
+    cam.position.set(.5 + Math.sin(ay) * D * Math.cos(ax), Math.sin(ax) * D, Math.cos(ay) * D * Math.cos(ax)); cam.lookAt(.5, 0, 0); cam.updateProjectionMatrix(); this.uC.uAbre.value = suave(u, .30, .9) * (.50 + (c ? 0 : .035 * Math.sin(vivo.tempo * .8) + .10 * vivo.px)); this.p3.versao = this.tiragem * 1000 + Math.round(this.uC.uAbre.value * 400)
   }
   antes(p: Prelo) { // imprime a arte da capa uma vez por tamanho
-    if (this.falhou || !this.capa.pronto) return; const { w, h } = this.r, k = this.capa.camadas[1].risca ?? 1, ch = [w, h, vivo.dpr, k.toFixed(3)].join(); if (ch === this.impressa) return; this.impressa = ch
-    const o = this.orto; o.left = -w / 2; o.right = w / 2; o.top = h / 2; o.bottom = -h / 2; o.updateProjectionMatrix(); this.arte.setSize(Math.round(w * vivo.dpr * 1.3), Math.round(h * vivo.dpr * 1.3)); const q = this.capa, px = q.position.x, py = q.position.y; q.position.set(0, 0, 0); q.visible = true; q.updateMatrixWorld(); q.atualizar(); const m = p.r.getRenderTarget(); p.r.setRenderTarget(this.arte); p.r.setClearColor(0xffffff, 1); p.r.clear(); p.r.render(q, o); p.r.setRenderTarget(m); q.visible = false; q.position.set(px, py, 0); this.p3.versao++
+    if (this.falhou || !this.p3.pronta || !this.capa.pronto) return; const { w, h } = this.r, k = this.capa.camadas[1].risca ?? 1, ch = [w, h, vivo.dpr, k.toFixed(3)].join(); if (ch === this.impressa) return; this.impressa = ch
+    const o = this.orto; o.left = -w / 2; o.right = w / 2; o.top = h / 2; o.bottom = -h / 2; o.updateProjectionMatrix(); this.arte.setSize(Math.round(w * vivo.dpr * 1.3), Math.round(h * vivo.dpr * 1.3)); const q = this.capa, px = q.position.x, py = q.position.y; q.position.set(0, 0, 0); q.visible = true; q.updateMatrixWorld(); q.atualizar(); const m = p.r.getRenderTarget(); p.r.setRenderTarget(this.arte); p.r.setClearColor(0xffffff, 1); p.r.clear(); p.r.render(q, o); p.r.setRenderTarget(m); q.visible = false; q.position.set(px, py, 0); this.tiragem++
   }
 }
 export { REAIS }

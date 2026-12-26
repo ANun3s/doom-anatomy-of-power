@@ -9,9 +9,10 @@ export abstract class Cena {
   carregar() { if (!this.ativa) { this.ativa = true; for (const q of this.quadros) if (!this.reservas.includes(q)) q.carregar(); for (const p of this.palcos) p.carregar(); this.extras?.(true) } }
   descarregar() { if (this.ativa) { this.ativa = false; for (const q of this.quadros) q.descarregar(); for (const p of this.palcos) p.descarregar(); this.extras?.(false) } }
   extras?(liga: boolean): void
-  // se um modelo não chegar, voltam as chapas da primeira edição
-  get falhou() { return this.palcos.some((p) => p.falhou) }
-  protected escolher(vivos: Quadro[]) { const f = this.falhou; for (const q of this.reservas) { q.visible = f; if (f && this.ativa && !q.pronto) q.carregar() } for (const q of vivos) q.visible = !f; return !f }
+  // se um modelo falhar, ou demorar mais de 3 s com o capítulo à vista, entram as chapas da primeira edição até ele chegar
+  private desde = 0
+  get falhou() { return this.palcos.some((p) => p.falhou || (!p.pronta && this.desde > 0 && performance.now() - this.desde > 3000)) }
+  protected escolher(vivos: Quadro[]) { if (!this.desde) this.desde = performance.now(); const f = this.falhou; for (const q of this.reservas) { q.visible = f; if (f && this.ativa && !q.pronto) q.carregar() } for (const q of vivos) q.visible = !f; return !f }
   get pronta() { const f = this.falhou; return this.quadros.every((q) => q.pronto || (!f && this.reservas.includes(q))) && (f || this.palcos.every((p) => p.pronta)) }
   montar(W: number, H: number, ret: boolean) { this.W = W; this.H = H; this.ret = ret; this.compor() }
   abstract compor(): void
