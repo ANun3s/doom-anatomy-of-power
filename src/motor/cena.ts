@@ -2,13 +2,17 @@ import * as T from 'three'
 import { Quadro, type OpQuadro } from './quadro'
 import type { Prelo } from './prelo'
 import type { Passagem } from './roteiro'
+import type { Palco } from '../three/palco'
 export abstract class Cena {
-  cena = new T.Scene(); quadros: Quadro[] = []; vista = { x: 0, y: 0, z: 0, rz: 0 }; papel: [number, number, number] = [.929, .910, .851]; fuga = { x: 0, y: 0 }; W = 1; H = 1; ret = false; ativa = false
+  cena = new T.Scene(); quadros: Quadro[] = []; vista = { x: 0, y: 0, z: 0, rz: 0 }; papel: [number, number, number] = [.929, .910, .851]; fuga = { x: 0, y: 0 }; palcos: Palco[] = []; reservas: Quadro[] = []; W = 1; H = 1; ret = false; ativa = false
   protected q(op: OpQuadro) { const q = new Quadro(op); this.quadros.push(q); this.cena.add(q); return q }
-  carregar() { if (!this.ativa) { this.ativa = true; for (const q of this.quadros) q.carregar(); this.extras?.(true) } }
-  descarregar() { if (this.ativa) { this.ativa = false; for (const q of this.quadros) q.descarregar(); this.extras?.(false) } }
+  carregar() { if (!this.ativa) { this.ativa = true; for (const q of this.quadros) if (!this.reservas.includes(q)) q.carregar(); for (const p of this.palcos) p.carregar(); this.extras?.(true) } }
+  descarregar() { if (this.ativa) { this.ativa = false; for (const q of this.quadros) q.descarregar(); for (const p of this.palcos) p.descarregar(); this.extras?.(false) } }
   extras?(liga: boolean): void
-  get pronta() { return this.quadros.every((q) => q.pronto) }
+  // se um modelo não chegar, voltam as chapas da primeira edição
+  get falhou() { return this.palcos.some((p) => p.falhou) }
+  protected escolher(vivos: Quadro[]) { const f = this.falhou; for (const q of this.reservas) { q.visible = f; if (f && this.ativa && !q.pronto) q.carregar() } for (const q of vivos) q.visible = !f; return !f }
+  get pronta() { const f = this.falhou; return this.quadros.every((q) => q.pronto || (!f && this.reservas.includes(q))) && (f || this.palcos.every((p) => p.pronta)) }
   montar(W: number, H: number, ret: boolean) { this.W = W; this.H = H; this.ret = ret; this.compor() }
   abstract compor(): void
   abstract mover(u: number): void

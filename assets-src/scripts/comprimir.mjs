@@ -1,0 +1,6 @@
+// baking/{high,medium,low}/*.glb → public/models (posições 14 bits, normais 8 bits, meshopt)
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { meshopt } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer'; import fs from 'node:fs'
+await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), so = process.argv.slice(2), R = {}
+for (const n of ['high', 'medium', 'low']) for (const f of fs.readdirSync(`assets-src/baking/${n}`).filter((f) => f.endsWith('.glb') && (!so.length || so.includes(f.slice(0, -4))))) {
+  const d = await io.read(`assets-src/baking/${n}/${f}`); for (const no of d.getRoot().listNodes()) no.setExtras({ ...no.getExtras(), pivo: no.getExtras().pivo ?? no.getTranslation() })
+  await d.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8 })); const b = await io.writeBinary(d); fs.writeFileSync(`public/models/${n}/${f}`, b); const t = d.getRoot().listMeshes().reduce((s, m) => s + m.listPrimitives().reduce((q, p) => q + p.getIndices().getCount() / 3, 0), 0); console.log(n, f, t, 'triângulos', (b.length / 1024).toFixed(0), 'kB') }

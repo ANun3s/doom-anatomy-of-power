@@ -4,6 +4,7 @@ import { CAPITULOS, N, medir, momento, local, lim, suave, type Trecho, type Pass
 import { vivo, rapidez } from './estado'
 import { entregar } from './chapas'
 import type { Cena } from './cena'
+import { Palco } from '../three/palco'
 const FOV = 34
 const TIPO: Record<Passagem, number> = { corte: 0, virada: 0, tinta: 1, reticula: 2, rasgo: 3, hachura: 4, janela: 5, linha: 6, mesa: 7, profundidade: 7, colapso: 8 }
 const ACABAMENTO = /* glsl */ `${COMUM}
@@ -79,7 +80,7 @@ export class Prelo {
   escala = 1; abertura = 0; forcar: { de: number; para: number; t: number; tipo: Passagem } | null = null
   aoMudar?: (m: { a: number; b: number; t: number }) => void
   constructor(public tela2: HTMLCanvasElement, celular: boolean) {
-    const r = this.r = new T.WebGLRenderer({ canvas: tela2, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.outputColorSpace = T.LinearSRGBColorSpace; r.autoClear = false; r.sortObjects = true
+    const r = this.r = new T.WebGLRenderer({ canvas: tela2, antialias: false, alpha: false, powerPreference: 'high-performance' }); r.outputColorSpace = T.LinearSRGBColorSpace; r.autoClear = false; r.sortObjects = true; Palco.r = r
     this.escala = celular ? .8 : 1; const m = medir(this.escala); this.trechos = m.trechos; this.total = m.total
     this.tela.frustumCulled = false; this.cenaTela.add(this.tela)
     this.fim = this.mat(ACABAMENTO, { A: { value: null }, B: { value: null }, papelT: { value: null }, res: { value: new T.Vector2() }, foco: { value: new T.Vector2() }, arco: { value: new T.Vector2(40, 90) }, alvo: { value: new T.Vector4(0, 0, 100, 100) }, fuga: { value: new T.Vector2() }, t: { value: 0 }, tempo: { value: 0 }, vel: { value: 0 }, imp: { value: 0 }, qual: { value: 1 }, tipo: { value: 0 } })
@@ -99,7 +100,7 @@ export class Prelo {
   }
   dist = 1
   desenhar(c: Cena, u: number, alvo: T.WebGLRenderTarget, vazado = false) {
-    c.preparar(u); c.antes?.(this); this.cam.position.set(c.vista.x, c.vista.y, this.dist + c.vista.z); this.cam.rotation.z = c.vista.rz; this.cam.updateMatrixWorld()
+    c.preparar(u); if (!c.falhou) for (const q of c.palcos) q.imprimir(this.r, vivo.tempo); c.antes?.(this); this.cam.position.set(c.vista.x, c.vista.y, this.dist + c.vista.z); this.cam.rotation.z = c.vista.rz; this.cam.updateMatrixWorld()
     const p = c.papel; this.r.setRenderTarget(alvo); this.r.setClearColor(new T.Color(p[0], p[1], p[2]), vazado ? 0 : 1); if (vazado) this.r.setClearColor(0, 0); this.r.clear(); this.r.render(c.cena, this.cam); this.cam.position.set(0, 0, this.dist); this.cam.rotation.z = 0; this.cam.updateMatrixWorld()
   }
   // geometria da virada: partilhada com o DOM (o texto da capa é cortado pelo vinco)

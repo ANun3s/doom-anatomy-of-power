@@ -2,3 +2,10 @@ node_modules
 dist
 .provas
 .claude
+assets-src/baking/*.vox
+*.blend1
+assets-src/baking/*/*.glb
+# guardam o caminho da pasta deste computador; os scripts em assets-src/scripts refazem-nos
+assets-src/blender/
+*.blend
+__pycache__

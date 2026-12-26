@@ -1,0 +1,8 @@
+// node tests/inspecao.mjs cena saida.jpg [colunas] [largura] < JSON de vistas {nome,c,a,f}
+import { chromium } from 'playwright-core'; import { createServer } from 'vite'; import sharp from 'sharp'; import fs from 'node:fs'
+const [cena, out, col = 3, W = 640] = process.argv.slice(2), V = JSON.parse(fs.readFileSync(0, 'utf8')), H = Math.round(W * (+process.env.ASP || .75)), porta = +process.env.PORTA || 4312
+const v = await createServer({ server: { port: porta, hmr: false, watch: null }, logLevel: 'error' }); await v.listen(); const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +W, height: H } }); p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/404/.test(m.text()) && console.log(m.text().slice(0, 700))); p.on('pageerror', (e) => console.log(e.message))
+await p.goto(`http://localhost:${porta}/atelier/inspecao.html`); await p.waitForFunction(() => window.pronto, null, { timeout: 30000 }); console.log(JSON.stringify(await p.evaluate(([c, n]) => window.abrir(c, n), [cena, process.env.NIVEL])))
+const F = []; for (const x of V) { const r = await p.evaluate(([w, h, x]) => window.ver(w, h, x.c, x.a || [0, 0, 0], x.f || 30, x.p), [+W, H, x]); if (r[1]) console.log('gl', r[1]); F.push(Buffer.from((await p.evaluate(() => document.querySelector('canvas').toDataURL('image/png'))).split(',')[1], 'base64')) }
+await sharp({ create: { width: W * col, height: H * Math.ceil(F.length / col), channels: 3, background: '#fff' } }).composite(F.map((input, i) => ({ input, left: (i % col) * W, top: Math.floor(i / col) * H }))).jpeg({ quality: 88 }).toFile(out)
+await b.close(); await v.close(); process.exit(0)

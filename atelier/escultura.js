@@ -1,5 +1,5 @@
 import { RUIDO } from './nanquim.js'
-const BASE = /* glsl */ `
+export const BASE = /* glsl */ `
 float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
 float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/b;}
 float cap(vec3 p,vec3 a,vec3 b,float r){vec3 d=p-a,e=b-a;return length(d-e*clamp(dot(d,e)/dot(e,e),0.,1.))-r;}
@@ -67,7 +67,7 @@ float capuz(vec3 p){
  d=smax(d,-(q.y+1.12),.1);
  return d;}
 `
-const FORMAS = {
+export const FORMAS = {
   mascara: `vec2 map(vec3 p){vec2 r=rebites(p,mascara(p));return r;}`,
   busto: `
 vec2 map(vec3 p){

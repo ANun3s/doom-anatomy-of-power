@@ -30,7 +30,7 @@ export class Quadro extends T.Mesh<T.BufferGeometry, T.ShaderMaterial> {
  if(uX[${i}].w>.003&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.){
   vec4 s=texture(uT[${i}],t);vec4 o=uO[${i}];float a=s.a;
   float k=s.r,vv=1.;
-  if(uS[${i}].x<.995){float m=textureLod(uT[${i}],t,3.2).r;k=mix(smoothstep(.22,.55,abs(s.r-m))*step(.02,a),s.r,uS[${i}].x);}
+  if(uS[${i}].x<.995){float m=textureLod(uT[${i}],t,3.2).r;float bo=smoothstep(.22,.55,abs(s.r-m))*step(.02,a),rm=vn(l*9.+${i}.7)*.6+vn(l*34.)*.25+.1;k=max(bo,s.r*smoothstep(rm-.02,rm+.02,uS[${i}].x*1.02));}
   if(min(uS[${i}].y,min(uS[${i}].z,uS[${i}].w))<.995){float r=(vn(l*7.+${i}.3)*.45+vn(l*31.)*.12+(l.x+.5)*.43);vec3 v=smoothstep(vec3(r-.02),vec3(r+.02),uS[${i}].yzw*1.06);k*=v.x;s.b*=v.z;vv=v.y;}
   float g=${c.temVerde === false ? '0.' : `texture(uT[${i}],t+uMis*uX[${i}].z/(uEsc*uG[${i}])).g*vv`};
   k=nit(k)*o.x;float hh=nit(s.b)*o.y;g=nit(g)*o.z;float al=nit(a)*uX[${i}].w;

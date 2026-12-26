@@ -1,0 +1,11 @@
+<script type="module">
+import * as T from 'three'; import { formas, frag } from './formas-hd.js'
+const R = new T.WebGLRenderer(), tri = new T.Mesh(new T.PlaneGeometry(2, 2)), sc = new T.Scene(); tri.frustumCulled = false; sc.add(tri)
+window.fatiar = async (n, porta) => { const f = formas[n], [mi, ma] = f.lim, N = mi.map((v, i) => Math.round((ma[i] - v) / f.passo)), P = f.partes.length
+  const rt = new T.WebGLRenderTarget(N[0], N[1], { count: 2, depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter })
+  tri.material = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: 'out vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: frag(f), uniforms: { mi: { value: new T.Vector3(...mi) }, ma: { value: new T.Vector3(...ma) }, z: { value: 0 } } })
+  const S = N[0] * N[1], out = new Uint8Array(S * N[2] * P), px = new Uint8Array(S * 4)
+  for (let k = 0; k < N[2]; k++) { tri.material.uniforms.z.value = mi[2] + (k + .5) * f.passo; R.setRenderTarget(rt); R.render(sc, new T.Camera()); for (let t = 0; t < (P > 4 ? 2 : 1); t++) { R.readRenderTargetPixels(rt, 0, 0, N[0], N[1], px, undefined, t); for (let q = 0; q < 4 && t * 4 + q < P; q++) { const o = (t * 4 + q) * S * N[2] + k * S; for (let i = 0; i < S; i++) out[o + i] = px[i * 4 + q] } } }
+  for (let i = 0; i < out.length; i += 6e6) await fetch(`http://localhost:${porta}/${n}.vox?${i}`, { method: 'POST', body: out.subarray(i, i + 6e6), mode: 'no-cors' }); return { nome: n, N, mi, passo: f.passo, partes: f.partes, erro: R.getContext().getError() } }
+window.pronto = true
+</script>

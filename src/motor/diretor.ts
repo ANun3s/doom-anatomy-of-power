@@ -8,15 +8,21 @@ import { Arquivo, Multiverso, Absoluto, Fim } from './capitulos/infinito'
 import { vivo, respirar } from './estado'
 import { limitar, pendentes } from './chapas'
 import { marcar } from '../ui/registo'
+import { definirNivel, type Nivel } from '../three/loaders/modelos'
 import { CAPITULOS, N, lim, momento, type Passagem } from './roteiro'
 import { tocar } from './som'
+// nível dos modelos: computador em detalhe máximo; telemóvel e ligações poupadas em leve ou médio (?nivel=high|medium|low força)
+function escolherNivel(celular: boolean): Nivel {
+  const pedido = new URLSearchParams(location.search).get('nivel'); if (pedido === 'high' || pedido === 'medium' || pedido === 'low') return pedido
+  const n = navigator as { deviceMemory?: number; connection?: { saveData?: boolean } }; if (celular) return 'low'; return n.connection?.saveData || (n.deviceMemory ?? 8) < 4 ? 'medium' : 'high'
+}
 // DIRETOR: uma só fonte de tempo (gsap.ticker) move Lenis, a régua, o prelo e o DOM.
 export class Diretor {
   prelo: Prelo; lenis: Lenis; capa = new Capa(); arquivo = new Arquivo(); atual = -1; medidas = { quadros: 0, lentos: 0 }
   private ouv = new Set<(cap: number) => void>(); private ouvS = new Set<(s: number, total: number) => void>(); private fora: (() => void)[] = []; private viajando = false; travado = false
   constructor(canvas: HTMLCanvasElement, public celular: boolean) {
-    vivo.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; limitar(celular ? 1200 : 4096)
-    const p = this.prelo = new Prelo(canvas, celular), lab = new Experimento()
+    vivo.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; limitar(celular ? 1200 : 4096); 
+    const p = this.prelo = new Prelo(canvas, celular); definirNivel(escolherNivel(celular)); const lab = new Experimento()
     p.cenas = [this.capa, new Latveria(), new Memorias(), lab, new Ruptura(lab), new Mascara(), new Dualidade(), new Soberano(), this.arquivo, new Multiverso(), new Absoluto(), new Fim()]
     this.dprMax = Math.min(devicePixelRatio || 1, celular ? 1.6 : 1.5); this.dpr = this.dprMax
     history.scrollRestoration = 'manual'

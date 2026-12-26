@@ -3,6 +3,8 @@ import { Cena } from '../cena'
 import { letreiro } from '../chapas'
 import { suave, faixa, mix, sair, lim, escalaCamada } from '../roteiro'
 import { vivo } from '../estado'
+import { Palco } from '../../three/palco'
+import { CENAS3D } from '../../three/environments/cenas3d'
 
 // 00 — CAPA. O lettering nasce em três chapas: contorno, preto, verde.
 export class Capa extends Cena {
@@ -54,20 +56,39 @@ export class Latveria extends Cena {
      if(uRaio>0.){float x0=.56,y=z.y;float x=x0+(vn(vec2(y*14.,floor(uTempo*.11)))-.5)*.16+(vn(vec2(y*50.,1.))-.5)*.03;float b=smoothstep(.0052,.002,abs(z.x-x))*step(.10,y);col=mix(col,b>.5?papel:col,uRaio);col=mix(col,tinta,uRaio*smoothstep(.010,.007,abs(z.x-x))*step(.10,y)*(1.-b));}}`,
     frente: `if(q.y<-.56)col=tinta;`,
   })
-  compor() { const t = this.p.camadas; const r = this.ret; t[3].h = r ? .165 : .36; t[3].y = r ? .40 : .272; t[6].op = 1; t[6].h = r ? 1.0 : 1.66 }
+  // o país modelado: um só voo, do vale à janela da torre-mestra
+  p3 = new Palco(CENAS3D.latveria)
+  v = this.q({ borda: 5, camadas: [{ img: this.p3, d: 1e6, h: 1 }, { img: this.titulo, d: 1.75, h: .36, y: .27, temVerde: false, glsl: NEVOA(-.36, 5, '1.3').replace('))*bn;', '))*bn*uX[1].w;').replace('uG[0].x', 'uG[1].x') }], uni: { uFaixa: { value: 0 }, uRaio: { value: 0 } },
+    fundo: `{vec2 z=q+vec2(0.,0.);float n=fbm(vec2(z.x*1.9-uTempo*.012,z.y*5.2)+vec2(0,4.));float nu=smoothstep(.45,.75,n+z.y*.42+uP*.12);
+     col=mix(col,tinta,hac(z*900.,nu*.95,10.,.10+n*.35));col=mix(col,tinta,smoothstep(.80,.83,n+z.y*.40+uP*.14));
+     float fx=z.x*1.1+z.y*1.7;float cu=sin(z.x*3.2+1.)*.09+.30+.05*sin(z.x*7.+uTempo*.25);float bw=.085*(.5+.9*vn(vec2(z.x*2.4,2.)));float fr=smoothstep(uFaixa*3.1-1.55,uFaixa*3.1-1.62,z.x);
+     float bd=smoothstep(bw,bw-.006,abs(z.y-cu))*fr;col=mix(col,uVerde,bd*(1.-hac(z*900.,.30+.4*abs(z.y-cu)/bw,11.,.10)));
+     if(uRaio>0.){float x0=.56,y=z.y;float x=x0+(vn(vec2(y*14.,floor(uTempo*.11)))-.5)*.16+(vn(vec2(y*50.,1.))-.5)*.03;float b=smoothstep(.0052,.002,abs(z.x-x))*step(.10,y);col=mix(col,b>.5?papel:col,uRaio);col=mix(col,tinta,uRaio*smoothstep(.010,.007,abs(z.x-x))*step(.10,y)*(1.-b));}}`,
+  })
+  constructor() { super(); this.palcos = [this.p3]; this.reservas = [this.p]; this.p3.vivo = true }
+  compor() { const w = this.v.camadas[1]; w.h = this.ret ? .165 : .34; w.y = this.ret ? .40 : .285; const t = this.p.camadas; const r = this.ret; t[3].h = r ? .165 : .36; t[3].y = r ? .40 : .272; t[6].op = 1; t[6].h = r ? 1.0 : 1.66 }
   dolly(u: number) { return 1.52 * suave(u, .56, 1.02) + .14 * suave(u, 0, .5) + .10 * Math.max(0, u - 1) }
   mover(u: number) {
     const { W, H, ret, p } = this, m = 1 - suave(u, -.30, .16), c = vivo.calmo, z = c ? 0 : this.dolly(u)
     const mx = m * W * (ret ? .06 : .085), my = m * H * (ret ? .16 : .15); p.ret(0, -my * .12, W - mx * 2 + 14 * (1 - m), H - my * 2 + 14 * (1 - m)); p.u.uBorda.value = 6 * m
     if (ret) { p.esc = H * .74; p.foco.y = H * .06 } else { p.cobrir(W, H); p.esc *= 1.03; p.foco.y = 0 }
     const vai = suave(u, .56, .98), jan = .1735
+    if (this.escolher([this.v])) {
+      const q = this.v, w = W - mx * 2 + 14 * (1 - m), h = H - my * 2 + 14 * (1 - m); q.ret(0, -my * .12, w, h); q.u.uBorda.value = 6 * m; q.esc = ret ? H * .74 : Math.max(H, W * 9 / 16) * 1.03; q.camadas[0].h = (H + 14) / q.esc; this.p3.medida(W + 14, H + 14, vivo.dpr)
+      const cam = this.p3.cam, a = c ? 0 : suave(u, .54, 1.04), perto = c ? 0 : suave(u, -.4, .56), lado = c ? 0 : Math.sin(suave(u, -.4, .66) * Math.PI) * -3.4 + vivo.px * .9; cam.fov = mix(ret ? 52 : 36, ret ? 40 : 34, a)
+      const z = mix(mix(63, 51, perto), 10.4, a) - (c ? 0 : 1.2 * Math.max(0, u - 1.04)), y = mix(mix(15.5, 12.2, perto) + vivo.py * -.5 * (c ? 0 : 1), 15.2, a); cam.position.set(lado * (1 - a), y, z); cam.lookAt(0, mix(ret ? 9.5 : 10.4, 15.2, Math.min(1, a * 1.25)), 0); cam.updateProjectionMatrix()
+      const l = q.camadas[0]; l.hachura = lim(.55 + suave(u, 0, .4) * .5); const tt = q.camadas[1]; tt.risca = sair(faixa(u, -.30, .16)); tt.op = u > 1 ? 0 : 1 - suave(u, .52, .64); q.cam.z = c ? 0 : .10 * perto + .8 * a; q.cam.x = lado * .01
+      q.u.uFaixa.value = suave(u, .02, .62); q.u.uP.value = suave(u, .1, .6); q.u.uRaio.value = c ? 0 : Math.max(0, 1 - Math.abs((vivo.tempo % 9.1) - 5) * 2.4) * (1 - vai); this.p3.u.uLig.value = suave(u, .1, .5); this.fuga.x = 0; this.fuga.y = H * .12; return
+    }
     p.cam.z = z; p.cam.x = (c ? 0 : (Math.sin(suave(u, -.4, .62) * Math.PI) * -.09 + vivo.px * .022)) * (1 - vai); p.cam.y = mix((c ? 0 : -.06 + .10 * suave(u, -.2, .5) + vivo.py * .010), jan * 1.9, vai)
     p.foco.y *= 1 - vai
     const t = p.camadas; t[3].risca = sair(faixa(u, -.30, .16)); t[3].op = u > 1 ? 0 : 1 - suave(u, .50, .66); for (let i = 0; i < 7; i++) if (i !== 3) t[i].hachura = lim(.55 + suave(u, 0, .4) * .5)
     p.u.uFaixa.value = suave(u, .02, .62); p.u.uP.value = suave(u, .1, .6); p.u.uRaio.value = c ? 0 : Math.max(0, 1 - Math.abs((vivo.tempo % 9.1) - 5) * 2.4) * (1 - vai)
     this.fuga.x = 0; this.fuga.y = H * .12
   }
-  ganchos() { const j = this.p.ponto(2, [.5, .6503]); const k = escalaCamada(1.9, this.p.cam.z) * this.p.esc; return { foco: [j.x, j.y] as [number, number], arco: [.0185 * k, .049 * k] as [number, number], alvo: [0, 0, 1, 1] as [number, number, number, number] } }
+  ganchos() {
+    if (!this.falhou && this.p3.pronta) { const a = this.p3.projectar(new T.Vector3(0, 15.17, 1.75)), b = this.p3.projectar(new T.Vector3(.52, 16.545, 1.75)), W = this.W + 14, H = this.H + 14; return { foco: [(a[0] - .5) * W, (a[1] - .5) * H] as [number, number], arco: [(b[0] - a[0]) * W, (b[1] - a[1]) * H] as [number, number], alvo: [0, 0, 1, 1] as [number, number, number, number] } }
+    const j = this.p.ponto(2, [.5, .6503]); const k = escalaCamada(1.9, this.p.cam.z) * this.p.esc; return { foco: [j.x, j.y] as [number, number], arco: [.0185 * k, .049 * k] as [number, number], alvo: [0, 0, 1, 1] as [number, number, number, number] } }
 }
 
 const FLOCOS = `for(int i=0;i<4;i++){float k=float(i),e=mix(92.,250.,k/3.);vec2 g=vP+vec2(uTempo*(9.+k*8.)+sin(uTempo*.5+k)*14.,uTempo*(20.+k*17.)+uP*(180.+k*190.));vec2 id=floor(g/e),f=fract(g/e)-.5;vec2 r=h22(id+k*31.)-.5;vec2 o=f-r*.72;float s=(.010+.017*h21(id+k*7.))*(1.+k*.18);float d=length(o);float a=smoothstep(s,s-.007,d);float b=smoothstep(s+.010,s+.004,d);if(h21(id*1.7+k)>.42){col=mix(col,TINTA,b*.62);col=mix(col,PAPEL,a);cob=max(cob,max(a,b*.62));}}`
