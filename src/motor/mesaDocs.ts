@@ -1,0 +1,8 @@
+// Posições dos 12 documentos: o DOM (arquivo) e o WebGL (multiverso) usam a mesma função.
+export const DOCS = ['doc-latveria', 'doc-origem', 'doc-armadura', 'doc-intelecto', 'doc-magia', 'doc-castelo', 'doc-rival', 'doc-tecnologia', 'doc-decreto', 'doc-automato', 'doc-ceu', 'doc-segredo'] as const
+export interface Pos { x: number; y: number; w: number; h: number; r: number } // px, centro relativo ao centro da tela, y para baixo
+// [x, y, altura em fracções do lado curto útil, rotação]
+const LARGO: [number, number, number, number][] = [[-.335, -.20, .36, -5], [-.125, -.235, .42, 3], [.055, -.20, .42, -3], [.215, -.245, .40, 5], [.385, -.20, .42, -4], [-.40, .20, .40, 6], [-.225, .215, .40, -4], [-.045, .235, .40, 3], [.125, .225, .40, -5], [.275, .235, .38, 4], [.42, .235, .29, -7], [.475, -.33, .22, 13]]
+const ALTO: [number, number, number, number][] = [[-.20, -.31, .17, -4], [.26, -.30, .21, 5], [-.30, -.115, .21, 4], [.02, -.12, .21, -3], [.33, -.10, .20, 6], [-.29, .085, .21, -5], [.03, .075, .21, 4], [.33, .09, .20, -4], [-.28, .275, .20, 5], [.04, .27, .20, -4], [.31, .265, .145, 6], [.44, .385, .11, -14]]
+export function posicoes(W: number, H: number, ret: boolean): Pos[] { return (ret ? ALTO : LARGO).map(([x, y, a, r], i) => { const deitado = i === 0 || i === 10, h = a * H * (deitado && !ret ? .84 : 1); let k = 1; const w = h * (deitado ? 4 / 3 : 3 / 4); if (ret) k = Math.min(1, (W * (deitado ? .56 : .36)) / w); return { x: x * W * (ret ? .92 : .96), y: y * H + (ret ? H * .03 : H * .045), w: w * k, h: h * k, r } }) }
+export const incl = (u: number) => { const t = Math.min(1, Math.max(0, u + 1)), e = t * t * (3 - 2 * t); return { rx: 74 * (1 - e), y: .62 * (1 - e), z: -1.5 * (1 - e) } } // a mesa levanta-se até à vista de cima

@@ -1,0 +1,11 @@
+import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/grenze-gotisch/wght.css'
+import '@fontsource/grenze/400.css'
+import '@fontsource/grenze/400-italic.css'
+import '@fontsource/grenze/600.css'
+import '@fontsource/league-gothic/400.css'
+import './estilos/base.css'
+import './estilos/capitulos.css'
+import './estilos/interface.css'
+import { App } from './ui/App'
+createRoot(document.getElementById('raiz')!).render(<App />)

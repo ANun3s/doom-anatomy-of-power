@@ -1,0 +1,330 @@
+{
+ "doom-busto": {
+  "u": "artwork/doom-busto",
+  "w": 1500,
+  "h": 1800
+ },
+ "mascara": {
+  "u": "artwork/mascara",
+  "w": 1400,
+  "h": 1600
+ },
+ "mascara-olho": {
+  "u": "artwork/mascara-olho",
+  "w": 1200,
+  "h": 640
+ },
+ "mascara-boca": {
+  "u": "artwork/mascara-boca",
+  "w": 800,
+  "h": 800
+ },
+ "mascara-perfil": {
+  "u": "artwork/mascara-perfil",
+  "w": 800,
+  "h": 1000
+ },
+ "mascara-chao": {
+  "u": "artwork/mascara-chao",
+  "w": 1300,
+  "h": 1000
+ },
+ "doom-sentado": {
+  "u": "artwork/doom-sentado",
+  "w": 1100,
+  "h": 1400
+ },
+ "doom-costas": {
+  "u": "artwork/doom-costas",
+  "w": 900,
+  "h": 1300
+ },
+ "manopla": {
+  "u": "artwork/manopla",
+  "w": 900,
+  "h": 1200
+ },
+ "lat-montanhas-longe": {
+  "u": "backgrounds/lat-montanhas-longe",
+  "w": 2400,
+  "h": 900
+ },
+ "lat-montanhas-perto": {
+  "u": "backgrounds/lat-montanhas-perto",
+  "w": 2400,
+  "h": 900
+ },
+ "lat-castelo": {
+  "u": "architecture/lat-castelo",
+  "w": 2200,
+  "h": 1700,
+  "p": {
+   "janela": [
+    0.5,
+    0.6503
+   ]
+  }
+ },
+ "lat-cidade": {
+  "u": "architecture/lat-cidade",
+  "w": 2400,
+  "h": 900
+ },
+ "lat-torres": {
+  "u": "architecture/lat-torres",
+  "w": 2400,
+  "h": 1500
+ },
+ "lat-pinheiros": {
+  "u": "backgrounds/lat-pinheiros",
+  "w": 2400,
+  "h": 800
+ },
+ "arq-mesa": {
+  "u": "backgrounds/arq-mesa",
+  "w": 2400,
+  "h": 1350
+ },
+ "mem-casa": {
+  "u": "panels/mem-casa",
+  "w": 1600,
+  "h": 1000
+ },
+ "mem-livro": {
+  "u": "panels/mem-livro",
+  "w": 1000,
+  "h": 1100
+ },
+ "mem-vela": {
+  "u": "panels/mem-vela",
+  "w": 640,
+  "h": 1400,
+  "p": {
+   "chama": [
+    0.5378,
+    0.6438
+   ]
+  }
+ },
+ "mem-medalhao": {
+  "u": "panels/mem-medalhao",
+  "w": 1000,
+  "h": 760
+ },
+ "mem-estrada": {
+  "u": "panels/mem-estrada",
+  "w": 1900,
+  "h": 900
+ },
+ "lab-fundo": {
+  "u": "backgrounds/lab-fundo",
+  "w": 2400,
+  "h": 1350,
+  "p": {
+   "nucleo": [
+    0.5,
+    0.4889
+   ]
+  }
+ },
+ "lab-bobinas": {
+  "u": "backgrounds/lab-bobinas",
+  "w": 2400,
+  "h": 1300,
+  "p": {
+   "m1": [
+    0.2738,
+    0.3052
+   ],
+   "m2": [
+    0.7323,
+    0.3467
+   ],
+   "b1": [
+    0.1554,
+    0.7988
+   ],
+   "b2": [
+    0.8448,
+    0.7533
+   ]
+  }
+ },
+ "lab-mesa": {
+  "u": "backgrounds/lab-mesa",
+  "w": 2400,
+  "h": 900,
+  "p": {
+   "m3": [
+    0.6035,
+    0.4453
+   ]
+  }
+ },
+ "salao-vao": {
+  "u": "architecture/salao-vao",
+  "w": 2400,
+  "h": 1350
+ },
+ "salao-fundo": {
+  "u": "architecture/salao-fundo",
+  "w": 2400,
+  "h": 1350,
+  "p": {
+   "trono": [
+    0.5,
+    0.3313
+   ]
+  }
+ },
+ "estandarte": {
+  "u": "architecture/estandarte",
+  "w": 520,
+  "h": 1400
+ },
+ "salao-mesa": {
+  "u": "architecture/salao-mesa",
+  "w": 1800,
+  "h": 800
+ },
+ "abs-arquitetura": {
+  "u": "architecture/abs-arquitetura",
+  "w": 2200,
+  "h": 2200
+ },
+ "real-ruinas": {
+  "u": "panels/real-ruinas",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-laboratorio": {
+  "u": "panels/real-laboratorio",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-verde": {
+  "u": "panels/real-verde",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-biblioteca": {
+  "u": "panels/real-biblioteca",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-observatorio": {
+  "u": "panels/real-observatorio",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-neve": {
+  "u": "panels/real-neve",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-fortaleza": {
+  "u": "panels/real-fortaleza",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-espaco": {
+  "u": "panels/real-espaco",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-inversa": {
+  "u": "panels/real-inversa",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-submersa": {
+  "u": "panels/real-submersa",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-engrenagens": {
+  "u": "panels/real-engrenagens",
+  "w": 1024,
+  "h": 1024
+ },
+ "real-tronoVazio": {
+  "u": "panels/real-tronoVazio",
+  "w": 1024,
+  "h": 1024
+ },
+ "doom-lettering": {
+  "u": "typography/doom-lettering",
+  "w": 2800,
+  "h": 720
+ },
+ "dual-ciencia": {
+  "u": "backgrounds/dual-ciencia",
+  "w": 2400,
+  "h": 1350
+ },
+ "dual-magia": {
+  "u": "backgrounds/dual-magia",
+  "w": 2400,
+  "h": 1350
+ },
+ "doc-origem": {
+  "u": "panels/doc-origem",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-intelecto": {
+  "u": "panels/doc-intelecto",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-armadura": {
+  "u": "panels/doc-armadura",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-latveria": {
+  "u": "panels/doc-latveria",
+  "w": 1200,
+  "h": 900
+ },
+ "doc-tecnologia": {
+  "u": "panels/doc-tecnologia",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-magia": {
+  "u": "panels/doc-magia",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-rival": {
+  "u": "panels/doc-rival",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-automato": {
+  "u": "panels/doc-automato",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-ceu": {
+  "u": "panels/doc-ceu",
+  "w": 1200,
+  "h": 900
+ },
+ "doc-decreto": {
+  "u": "panels/doc-decreto",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-castelo": {
+  "u": "panels/doc-castelo",
+  "w": 900,
+  "h": 1200
+ },
+ "doc-segredo": {
+  "u": "panels/doc-segredo",
+  "w": 900,
+  "h": 1200
+ }
+}
